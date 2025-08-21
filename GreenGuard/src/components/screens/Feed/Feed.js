@@ -7,7 +7,6 @@ import {
 } from '../../../core/dopebase'
 import FeedItem from '../../FeedItem/FeedItem'
 import IMCameraModal from '../../../core/camera/IMCameraModal'
-import FullStories from '../../../core/stories/FullStories'
 // import { IMNativeFBAdComponentView } from '../../../core/ads/facebook'
 import { useConfig } from '../../../config'
 import dynamicStyles from './styles'
@@ -28,10 +27,6 @@ const Feed = memo(props => {
     onMediaClose,
     onMediaPress,
     selectedMediaIndex,
-    stories,
-    onPostStory,
-    userStories,
-    onStoriesListEndReached,
     onReaction,
     onLikeReaction,
     onOtherReaction,
@@ -43,7 +38,6 @@ const Feed = memo(props => {
     onUserReport,
     onFeedScroll,
     willBlur,
-    displayStories,
     selectedFeedIndex,
     shouldReSizeMedia,
     onEmptyStatePress,
@@ -135,22 +129,6 @@ const Feed = memo(props => {
       />
     )
   }
-
-  const renderListHeader = useCallback(() => {
-    if (displayStories) {
-      return (
-        <FullStories
-          ref={fullStoryRef}
-          user={user}
-          onUserItemPress={onUserItemPress}
-          stories={stories}
-          userStories={userStories}
-          onStoriesListEndReached={onStoriesListEndReached}
-        />
-      )
-    }
-    return null
-  }, [displayStories, stories, userStories])
 
   const renderListFooter = () => {
     if (isLoadingBottom) {

@@ -15,7 +15,7 @@ import IMRichTextView from '../../core/mentions/IMRichTextView/IMRichTextView'
 import dynamicStyles from './styles'
 import { timeFormat } from '../../core/helpers/timeFormat'
 
-const reactionIcons = ['like', 'love', 'laugh', 'suprised', 'cry', 'angry']
+const reactionIcons = ['like']
 
 const FeedItem = memo(props => {
   const {
@@ -48,7 +48,7 @@ const FeedItem = memo(props => {
   const defaultReactionIcon = 'thumbsupUnfilled'
   const [postMediaIndex, setPostMediaIndex] = useState(0)
   const [inViewPort, setInViewPort] = useState(false)
-  const [otherReactionsVisible, setOtherReactionsVisible] = useState(false)
+  
 
   const { showActionSheetWithOptions } = useActionSheet()
 
@@ -70,29 +70,16 @@ const FeedItem = memo(props => {
     moreArray.current.push(localized('Cancel'))
   }, [item?.authorID])
 
-  const onReactionPress = async reaction => {
-    if (reaction === null) {
-      onReaction('like', item)
-      setOtherReactionsVisible(false)
-      return
-    } 
-    if (item.myReaction === reaction) {
-      onReaction(null, item)
-    } else {
-      onReaction(reaction, item)
-    }
-    setOtherReactionsVisible(false)
-  }
-
-  const onReactionLongPress = useCallback(() => {
-    setOtherReactionsVisible(!otherReactionsVisible)
-  }, [setOtherReactionsVisible, otherReactionsVisible])
+  const onReactionPress = async () => {
+   if (item.myReaction === 'like') { 
+     onReaction(null, item) 
+   } else { 
+     onReaction('like', item) 
+   } 
+ }
 
   const onMorePress = useCallback(() => {
-    if (otherReactionsVisible) {
-      setOtherReactionsVisible(false)
-      return
-    }
+    
     showActionSheetWithOptions(
       {
         title: localized('More'),
@@ -105,10 +92,8 @@ const FeedItem = memo(props => {
   }, [setOtherReactionsVisible, otherReactionsVisible])
 
   const didPressComment = useCallback(() => {
-    if (otherReactionsVisible) {
-      setOtherReactionsVisible(false)
-      return
-    }
+    
+    
     onCommentPress(item)
   }, [onCommentPress, setOtherReactionsVisible, otherReactionsVisible])
 
@@ -224,44 +209,19 @@ const FeedItem = memo(props => {
     )
   }
 
-  const renderReactionIcons = () => {
-    const reactions = []
-    
-    // First add the default reaction icon if user hasn't reacted
-    if (!item.myReaction) {
-      reactions.push(
-        <TouchableIcon
-          key="default"
-          containerStyle={styles.footerIconContainer}
-          iconSource={theme.icons[defaultReactionIcon]}
-          imageStyle={styles.inlineActionIconDefault}
-          onLongPress={onReactionLongPress}
-          onPress={() => onReactionPress(null)}
-        />
-      )
-    }
-  
-    // Add all reactions that have a count > 0
-    reactionIcons.forEach(reactionType => {
-      const count = getReactionCountByType(reactionType)
-      if (count > 0 || reactionType === item.myReaction) {
-        reactions.push(
-          <TouchableIcon
-            key={reactionType}
-            containerStyle={styles.footerIconContainer}
-            iconSource={theme.icons[reactionType]}
-            imageStyle={styles.inlineActionIcon}
-            renderTitle={true}
-            title={count.toString()}
-            onLongPress={onReactionLongPress}
-            onPress={() => onReactionPress(reactionType)}
-          />
-        )
-      }
-    })
-  
-    return reactions
-  }
+ const renderReactionIcons = () => { 
+   const likeCount = getReactionCountByType('like') 
+   return ( 
+     <TouchableIcon 
+       containerStyle={styles.footerIconContainer} 
+       iconSource={item.myReaction === 'like' ? theme.icons.like : theme.icons[defaultReactionIcon]} 
+       imageStyle={item.myReaction === 'like' ? styles.inlineActionIcon : styles.inlineActionIconDefault} 
+       renderTitle={true} 
+       title={likeCount.toString()} 
+       onPress={onReactionPress} 
+     /> 
+   ) 
+ }
 
   const getReactionCountByType = type => {
     if (!item.reactions || !item.reactions[type]) {
@@ -352,13 +312,6 @@ const FeedItem = memo(props => {
       </View>
       {renderPostText(item)}
       {renderMedia(item)}
-      {otherReactionsVisible && (
-        <View style={styles.reactionContainer}>
-          {reactionIcons.map((icon, index) =>
-            renderTouchableIconIcon(theme.icons[icon], icon, index),
-          )}
-        </View>
-      )}
       <View style={styles.footerContainer}>
       <View style={styles.reactionIconsContainer}>
     {renderReactionIcons()}

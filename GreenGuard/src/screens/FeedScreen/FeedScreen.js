@@ -19,8 +19,6 @@ import { useConfig } from '../../config'
 import { useCurrentUser } from '../../core/onboarding'
 import {
   useHomeFeedPosts,
-  useStories,
-  useStoryMutations,
   usePostMutations,
 } from '../../core/socialgraph/feed'
 import { useOnlineStatus } from '../../core/users/api/firebase/hooks/useOnlineStatus'
@@ -46,14 +44,9 @@ const FeedScreen = props => {
     ingestAdSlots,
     batchSize,
   } = useHomeFeedPosts()
-  const { groupedStories, myStories, subscribeToStories, loadMoreStories } =
-    useStories()
   const loading = posts === null
-  const { addStory } = useStoryMutations()
   const { deletePost } = usePostMutations()
   const { markAbuse } = useUserReportingMutations()
-
-  const [isUploadingStory, setIsUploadingStory] = useState(false)
   const [isCameraOpen, setIsCameraOpen] = useState(false)
   const [isMediaViewerOpen, setIsMediaViewerOpen] = useState(false)
   const [selectedFeedItems, setSelectedFeedItems] = useState([])
@@ -107,10 +100,8 @@ const FeedScreen = props => {
       return
     }
     const postsUnsubscribe = subscribeToHomeFeedPosts(currentUser?.id)
-    const storiesUnsubscribe = subscribeToStories(currentUser?.id)
     return () => {
       postsUnsubscribe && postsUnsubscribe()
-      storiesUnsubscribe && storiesUnsubscribe()
     }
   }, [currentUser?.id])
 
@@ -140,10 +131,6 @@ const FeedScreen = props => {
   const onAdsLoaded = useCallback(() => {
     setAdsLoaded(true)
   }, [setAdsLoaded])
-
-  const onStoriesListEndReached = useCallback(() => {
-    loadMoreStories(currentUser?.id)
-  }, [loadMoreStories, currentUser?.id])
 
   const onCommentPress = useCallback(
     item => {
@@ -188,10 +175,9 @@ const FeedScreen = props => {
         let pattern = /[a-zA-Z]+\/[A-Za-z0-9]+/i // match pattern eg: image/jpeg
         let match = pattern.exec(image.uri)
 
-        onPostStory({ ...image, type: (match ?? [])[0] })
       }
     })
-  }, [ImagePicker, onPostStory])
+  }, [ImagePicker])
 
   const openDrawer = useCallback(() => {
     navigation.openDrawer()
@@ -251,19 +237,6 @@ const FeedScreen = props => {
       setIsMediaViewerOpen,
       navigation,
     ],
-  )
-
-  const onPostStory = useCallback(
-    async file => {
-      // We close down the camera modal, before uploading the story, to make the UX faster
-      toggleCamera()
-
-      setIsUploadingStory(true)
-      const res = await addStory(file, currentUser)
-      // TODO: handle errors
-      setIsUploadingStory(false)
-    },
-    [toggleCamera, addStory, localized, currentUser],
   )
 
   const onReaction = useCallback(
@@ -342,7 +315,6 @@ const FeedScreen = props => {
 
   return (
     <View style={styles.container}>
-      {isUploadingStory && <ActivityIndicator />}
       <Feed
         loading={loading}
         posts={posts}
@@ -357,11 +329,6 @@ const FeedScreen = props => {
         onMediaClose={onMediaClose}
         onMediaPress={onMediaPress}
         selectedMediaIndex={selectedMediaIndex}
-        storiesEnabled={true}
-        stories={groupedStories || []}
-        userStories={myStories}
-        onStoriesListEndReached={onStoriesListEndReached}
-        onPostStory={onPostStory}
         onReaction={onReaction}
         handleOnEndReached={handleOnEndReached}
         isLoadingBottom={isLoadingBottom}
@@ -370,7 +337,6 @@ const FeedScreen = props => {
         onUserReport={onUserReport}
         onFeedScroll={onFeedScroll}
         shouldReSizeMedia={true}
-        displayStories={true}
         willBlur={willBlur}
         onEmptyStatePress={onEmptyStatePress}
         adsManager={adsManager}

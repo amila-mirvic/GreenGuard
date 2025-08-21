@@ -1,20 +1,31 @@
 pluginManagement {
-    includeBuild("../node_modules/@react-native/gradle-plugin")
+  includeBuild("../node_modules/react-native-gradle-plugin")
+  repositories {
+    gradlePluginPortal()
+    google()
+    mavenCentral()
+    maven { url "$rootDir/../node_modules/react-native/android" }
+    maven { url "https://www.jitpack.io" }
+  }
 }
 
 plugins {
-    id("com.facebook.react.settings")
+  id("com.facebook.react.settings")
 }
 
-extensions.configure(com.facebook.react.ReactSettingsExtension) { ex -> ex.autolinkLibrariesFromCommand() }
+extensions.configure(com.facebook.react.ReactSettingsExtension) {
+  autolinkLibrariesFromCommand()
+}
 
-rootProject.name = 'Instamobile'
+dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+  repositories {
+    google()
+    mavenCentral()
+    maven { url "$rootDir/../node_modules/react-native/android" }
+    maven { url "https://www.jitpack.io" }
+  }
+}
 
-apply from: new File(["node", "--print", "require.resolve('expo/package.json')"].execute(null, rootDir).text.trim(), "../scripts/autolinking.gradle")
-useExpoModules()
-
-
-include ':app'
-include ':expo-modules-core'
-includeBuild('../node_modules/@react-native/gradle-plugin')
-
+rootProject.name = "GreenGuard"
+include(":app")

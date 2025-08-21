@@ -10,7 +10,6 @@ export const DocRef = id => {
   return {
     // feed
     homeFeedLive: socialFeedsRef.doc(id).collection('home_feed_live'),
-    storiesFeedLive: socialFeedsRef.doc(id).collection('stories_feed_live'),
     mainFeed: socialFeedsRef.doc(id).collection('main_feed'),
     profileFeedLive: socialFeedsRef.doc(id).collection('profile_feed_live'),
     commentsLive: postsRef.doc(id).collection('comments_live'),
@@ -24,9 +23,6 @@ export const FeedFunctions = () => {
     // feed
     addPost: functions().httpsCallable('addPost'),
     deletePost: functions().httpsCallable('deletePost'),
-    addStory: functions().httpsCallable('addStory'),
-    addStoryReaction: functions().httpsCallable('addStoryReaction'),
-    listStories: functions().httpsCallable('listStories'),
     listHomeFeedPosts: functions().httpsCallable('listHomeFeedPosts'),
     addReaction: functions().httpsCallable('addReaction'),
     addComment: functions().httpsCallable('addComment'),
