@@ -1,24 +1,25 @@
+// android/settings.gradle  (GROOVY)
+
 pluginManagement {
-  includeBuild("../node_modules/react-native-gradle-plugin")
+  includeBuild("../node_modules/@react-native/gradle-plugin")
   repositories {
     gradlePluginPortal()
     google()
     mavenCentral()
-    maven { url "$rootDir/../node_modules/react-native/android" }
-    maven { url "https://www.jitpack.io" }
   }
 }
 
+// Primjena React settings plugina (Groovy zapis)
 plugins {
-  id("com.facebook.react.settings")
+  id 'com.facebook.react.settings'
 }
 
-extensions.configure(com.facebook.react.ReactSettingsExtension) {
-  autolinkLibrariesFromCommand()
-}
+// Dohvati ekstenziju i pozovi autolink NA EKSTENZIJI (ne top-level!)
+def reactSettingsExt = extensions.getByType(com.facebook.react.ReactSettingsExtension)
+reactSettingsExt.autolinkLibrariesFromCommand()
 
 dependencyResolutionManagement {
-  repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+  repositoriesMode.set(RepositoriesMode.PREFER_PROJECT) // ili PREFER_SETTINGS – svejedno, čisto radi manje upozorenja
   repositories {
     google()
     mavenCentral()
@@ -26,6 +27,7 @@ dependencyResolutionManagement {
     maven { url "https://www.jitpack.io" }
   }
 }
+
 
 rootProject.name = "GreenGuard"
 include(":app")
